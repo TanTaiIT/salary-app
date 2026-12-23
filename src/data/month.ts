@@ -20,8 +20,8 @@ import type { WeeklyPayRecord, WorkDayRecord } from './types';
 const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
 
 /** Ngày hôm nay theo giờ Hàn Quốc, không phụ thuộc múi giờ của máy. */
-export function todayKst(): string {
-  return new Date(Date.now() + KST_OFFSET_MS).toISOString().slice(0, 10);
+export function todayKst(now = Date.now()): string {
+  return new Date(now + KST_OFFSET_MS).toISOString().slice(0, 10);
 }
 
 export function monthOf(date: string): string {

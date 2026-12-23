@@ -42,6 +42,15 @@ export interface WeeklyPayRecord extends Syncable {
 
 export type ThemePreference = 'auto' | 'light' | 'dark';
 
+/** Nhắc chấm công bằng thông báo hẹn giờ trên máy */
+export interface ReminderSettings {
+  enabled: boolean;
+  /** "HH:MM" giờ Hàn Quốc */
+  time: string;
+  /** Các thứ cần nhắc, theo dayOfWeek (0 = Chủ nhật … 6 = Thứ bảy) */
+  weekdays: number[];
+}
+
 export interface Settings {
   activeJobId: string | null;
   /** Tỉ lệ khấu trừ để ước tính lương thực nhận, phần trăm (0 = không khấu trừ) */
@@ -51,6 +60,8 @@ export interface Settings {
   /** deductRate đã đổi mà chưa đồng bộ */
   settingsDirty: boolean;
   theme: ThemePreference;
+  /** Của riêng từng máy, không đồng bộ */
+  reminder: ReminderSettings;
   /** Lần mở app đầu tiên (ISO), dùng cho cấp quảng cáo và đồng bộ */
   firstOpenAt: string | null;
 }
@@ -61,6 +72,7 @@ export const DEFAULT_SETTINGS: Settings = {
   deductRateUpdatedAt: null,
   settingsDirty: false,
   theme: 'auto',
+  reminder: { enabled: false, time: '20:00', weekdays: [1, 2, 3, 4, 5] },
   firstOpenAt: null,
 };
 

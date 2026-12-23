@@ -223,9 +223,9 @@ export function deleteJob(jobId: string): Result {
 
 // ---------- Cài đặt ----------
 
-export function updateSettings(patch: Partial<Pick<Settings, 'deductRate' | 'theme'>>): void {
+export function updateSettings(patch: Partial<Pick<Settings, 'deductRate' | 'theme' | 'reminder'>>): void {
   const extra: Partial<Settings> = {};
-  // Chỉ mức khấu trừ được đồng bộ; chế độ màu là lựa chọn của từng máy
+  // Chỉ mức khấu trừ được đồng bộ; chế độ màu và nhắc chấm công là lựa chọn của từng máy
   if (patch.deductRate !== undefined && patch.deductRate !== getData().settings.deductRate) {
     extra.deductRateUpdatedAt = nowIso();
     extra.settingsDirty = true;

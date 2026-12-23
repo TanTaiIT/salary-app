@@ -9,6 +9,7 @@ import { DaySheet } from '@/components/day-sheet';
 import { Toast } from '@/components/toast';
 import { AppProvider } from '@/data/app-store';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { ReminderTasks } from '@/reminders/tasks';
 import { BackgroundTasks } from '@/sync/background';
 
 SplashScreen.preventAutoHideAsync();
@@ -20,6 +21,7 @@ export default function TabLayout() {
       <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
         <AppProvider>
           <BackgroundTasks />
+          <ReminderTasks />
           <AnimatedSplashOverlay />
           <AppTabs />
           <DaySheet />

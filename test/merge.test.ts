@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import type { Job, Settings, WorkDayRecord } from '../src/data/types.ts';
+import { DEFAULT_SETTINGS, type Job, type Settings, type WorkDayRecord } from '../src/data/types.ts';
 import { SYNC_BATCH_MAX } from '../src/schemas/index.ts';
 import {
   applyResults,
@@ -102,6 +102,7 @@ describe('Cài đặt', () => {
     deductRateUpdatedAt: T2,
     settingsDirty: true,
     theme: 'auto',
+    reminder: DEFAULT_SETTINGS.reminder,
     firstOpenAt: null,
   };
 

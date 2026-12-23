@@ -6,6 +6,7 @@ import { AdminCard } from '@/components/admin/admin-card';
 import { Screen } from '@/components/screen';
 import { AccountCard } from '@/components/settings/account-card';
 import { JobsCard } from '@/components/settings/jobs-card';
+import { ReminderCard } from '@/components/settings/reminder-card';
 import { Button, Card, Hint, Segmented } from '@/components/ui';
 import { API_URL } from '@/config/env';
 import { useApp } from '@/data/app-store';
@@ -33,6 +34,8 @@ export default function SettingsScreen() {
       <AccountCard />
       <AdminCard />
       <JobsCard minimumWage={minimumWage} />
+
+      <ReminderCard />
 
       <Card title="Lương thực nhận">
         <Segmented

@@ -18,6 +18,7 @@
     "expo-glass-effect": "~58.0.5",
     "expo-image": "~58.0.18",
     "expo-linking": "~58.0.17",
+    "expo-notifications": "~58.1.12",
     "expo-router": "~58.0.32",
     "expo-secure-store": "~58.0.3",
     "expo-splash-screen": "~58.0.14",
@@ -58,7 +59,7 @@
     "typecheck": "tsc --noEmit && tsc -p test",
     "sync-shared": "node scripts/sync-shared.mjs",
     "gen:api": "node scripts/gen-api.mjs",
-    "test": "node --test --import ./test/loader.mjs test/merge.test.ts test/admin-rules.test.ts test/google-sign-in.test.ts",
+    "test": "node --test --import ./test/loader.mjs test/merge.test.ts test/admin-rules.test.ts test/google-sign-in.test.ts test/reminders.test.ts",
     "test:e2e": "node --test --import ./test/loader.mjs test/sync.e2e.test.ts"
   },
   "private": true

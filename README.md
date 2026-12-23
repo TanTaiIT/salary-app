@@ -30,6 +30,8 @@ src/
                   ui-store, storage (SQLite; bản web dùng localStorage), rules, month (tổng tháng, gợi ý 주휴수당)
   hooks/          chế độ màu, useMonth
   lib/            hàm tiện ích (định dạng tiền, hỏi xác nhận...)
+  reminders/      nhắc chấm công: plan (tính lịch, hàm thuần), notifications (thông báo trên máy; bản web không có),
+                  refresh (hẹn lại theo dữ liệu), tasks (gắn với vòng đời app)
   sync/           đồng bộ với server: merge (hàm thuần), engine (POST /v1/sync), account (đăng nhập, đăng xuất),
                   background (đồng bộ khi mở app, quay lại app, sau khi sửa)
   payroll/        BẢN CHÉP từ server, không sửa ở đây
@@ -74,7 +76,8 @@ Trên điện thoại thật, dùng IP LAN của máy tính.
 
 `expo-sqlite` và `expo-secure-store` có sẵn trong Expo Go. Khi thêm thư viện có code native ngoài Expo Go
 (ví dụ AdMob), cần development build: `npx expo run:android` hoặc EAS như mục dưới. Đăng nhập Google đã dùng thư viện
-loại này, nên trong Expo Go app vẫn chạy nhưng không có nút Google.
+loại này, nên trong Expo Go app vẫn chạy nhưng không có nút Google. Thêm thư viện native hay đổi `plugins` trong
+`app.json` thì phải build lại bản dev.
 
 Kiểm tra: `pnpm typecheck`, `pnpm lint`, `pnpm test`.
 
@@ -119,6 +122,18 @@ npx eas-cli@latest build --profile preview --platform android
 - **Không thêm `react-native-nitro-google-signin` vào `plugins` của `app.json` khi chưa có client id iOS.** Plugin này chỉ
   dành cho iOS và làm hỏng bước build nếu thiếu `iosUrlScheme`; `npx expo install` có thể tự thêm lại nó.
 - **iOS chưa làm:** cần client id iOS, plugin trên với `iosUrlScheme`, và đăng nhập Apple (App Store yêu cầu khi có Google).
+
+## Nhắc chấm công
+
+Cài đặt → Nhắc chấm công, mặc định tắt. App chỉ hỏi quyền thông báo khi người dùng bật. Đây là thông báo hẹn giờ ngay trên
+máy (`expo-notifications`), không cần server, đăng nhập, Firebase hay mạng; cài đặt của riêng từng máy, không đồng bộ.
+
+- App hẹn sẵn từng ngày trong 14 ngày tới, bỏ những ngày đã có ngày công (ở bất kỳ nơi làm nào), và tính lại khi dữ liệu
+  đổi, khi đồng bộ về và khi quay lại app. Không mở app quá 14 ngày thì thôi nhắc.
+- Giờ nhắc theo giờ Hàn Quốc như ngày công. App không xin quyền báo thức chính xác (Google Play chỉ cho app lịch, báo
+  thức), nên Android có thể hiện trễ vài phút, máy tiết kiệm pin mạnh có thể trễ hơn.
+- Ghi công trên máy khác mà máy này chưa mở app để đồng bộ thì máy này vẫn nhắc.
+- Biểu tượng `assets/images/notification-icon.png` phải là hình trắng trên nền trong suốt, 96x96.
 
 ## Code dùng chung với server
 
