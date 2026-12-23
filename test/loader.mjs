@@ -11,9 +11,14 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const src = resolve(root, 'src');
 
 const STUBS = {
+  expo: 'test/stubs/expo.mjs',
   'expo-crypto': 'test/stubs/expo-crypto.mjs',
   'react-native': 'test/stubs/react-native.mjs',
+  'react-native-nitro-google-signin': 'test/stubs/google-signin.mjs',
 };
+
+// Test dùng bản native thật dù có bản web: phần native bên dưới đã là bản giả
+const PREFER_NATIVE = new Set(['@/auth/google']);
 
 function findFile(base) {
   for (const candidate of [base, `${base}.web.ts`, `${base}.ts`, `${base}/index.ts`]) {
@@ -33,6 +38,7 @@ registerHooks({
     else if ((specifier.startsWith('./') || specifier.startsWith('../')) && context.parentURL?.startsWith('file:')) {
       base = resolve(dirname(fileURLToPath(context.parentURL)), specifier);
     }
+    if (PREFER_NATIVE.has(specifier)) base += '.ts';
     if (base) {
       const file = findFile(base);
       if (file) return { url: pathToFileURL(file).href, shortCircuit: true };

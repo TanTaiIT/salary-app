@@ -21,6 +21,7 @@ Server nằm ở repo riêng (`../salary`); đặc tả đầy đủ ở `docs/s
 src/
   app/            màn hình (mỗi file là một route): index (Trang chủ), stats, history, settings
   api/            schema.d.ts (SINH TỰ ĐỘNG, không sửa), client (token, tự refresh), session, queries (TanStack Query)
+  auth/           lấy id token Google (google.ts cho Android; bản web không có)
   components/     component dùng chung: screen (header + nút Thêm ngày công), month-calendar,
                   day-sheet (bảng chấm công), settings/ (tài khoản, nơi làm), app-tabs.tsx là thanh tab
   config/env.ts   biến môi trường EXPO_PUBLIC_*
@@ -47,8 +48,8 @@ test/             test chạy bằng node --test (loader.mjs cho alias @/ và mo
 - Lần đầu đăng nhập, mọi dữ liệu trên máy được đẩy lên và gộp với dữ liệu đã có; nếu nơi làm đang chọn còn trống,
   app chuyển sang nơi làm có dữ liệu kéo về. Bản bị server từ chối (trùng ngày, trùng tuần) hiện trong Cài đặt.
 - Quy định năm, cấu hình app, thông tin tài khoản đọc qua TanStack Query; quy định năm được lưu đệm trên máy.
-- Bản dev có đăng nhập bằng tên (`/v1/auth/dev-login`). Đăng nhập Apple, Google cần development build và
-  client id; phía app đã có `signInWithIdToken` trong `src/sync/account.ts`, còn thiếu nút và SDK.
+- Bản dev có đăng nhập bằng tên (`/v1/auth/dev-login`). Đăng nhập Google có trên Android (mục "Đăng nhập Google");
+  Apple chưa có nút và SDK, server và `signInWithIdToken` trong `src/sync/account.ts` đã sẵn.
 
 ## Chạy lần đầu
 
@@ -56,8 +57,10 @@ test/             test chạy bằng node --test (loader.mjs cho alias @/ và mo
 corepack enable                 # hoặc: npm i -g pnpm
 pnpm install
 cp .env.example .env            # sửa EXPO_PUBLIC_API_URL nếu cần
-pnpm start                      # rồi bấm a (Android), i (iOS) hoặc w (web)
+pnpm expo start --go            # rồi bấm a (Android), i (iOS) hoặc w (web)
 ```
+
+`--go` chạy bằng Expo Go. Không có `--go` (`pnpm start`) thì Expo mở development build, cần cài bản đó trước.
 
 Server chạy theo README của repo `../salary` (`pnpm dev`, cổng 3000).
 Trên Android Emulator, `localhost` là máy ảo; dùng `http://10.0.2.2:3000`. Nếu app không gọi được server (một số image
@@ -70,13 +73,52 @@ adb reverse tcp:3000 tcp:3000   # EXPO_PUBLIC_API_URL=http://127.0.0.1:3000
 Trên điện thoại thật, dùng IP LAN của máy tính.
 
 `expo-sqlite` và `expo-secure-store` có sẵn trong Expo Go. Khi thêm thư viện có code native ngoài Expo Go
-(ví dụ AdMob, đăng nhập Apple/Google), cần development build: `npx expo run:android` hoặc `eas build --profile development`.
+(ví dụ AdMob), cần development build: `npx expo run:android` hoặc EAS như mục dưới. Đăng nhập Google đã dùng thư viện
+loại này, nên trong Expo Go app vẫn chạy nhưng không có nút Google.
 
 Kiểm tra: `pnpm typecheck`, `pnpm lint`, `pnpm test`.
 
 `pnpm test:e2e` chạy code đồng bộ thật của app với server dev đang chạy (giả lập hai máy cùng tài khoản),
 đặt `EXPO_PUBLIC_API_URL` nếu server không ở `http://localhost:3000`. Server cần MongoDB replica set
 (`docker compose up -d` ở repo server) vì xóa tài khoản dùng transaction.
+
+## Đăng nhập Google (Android)
+
+App lấy id token bằng `react-native-nitro-google-signin` rồi gửi tới `POST /v1/auth/google`. Không cần đưa app lên store.
+Nút chỉ hiện trên Android, trong bản build riêng (không phải Expo Go), khi đã đặt `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`.
+
+1. Build bản dev và cài file APK lên điện thoại (cần tài khoản Expo; `init` ghi mã dự án vào `app.json`, hãy commit):
+
+   ```bash
+   npx eas-cli@latest login
+   npx eas-cli@latest init
+   npx eas-cli@latest build --profile development --platform android
+   ```
+
+2. Lấy SHA-1 của khóa ký: `npx eas-cli@latest credentials -p android`, dòng "SHA1 Fingerprint".
+3. Trên [Google Cloud Console](https://console.cloud.google.com/auth/clients), trong cùng một project, tạo hai OAuth client:
+   - loại **Android**: package name `com.tainguyen.lichluong` và SHA-1 ở bước 2 (không phải điền client id này vào đâu);
+   - loại **Web application**: lấy client id của nó cho bước 4.
+4. Điền client id **Web** vào `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` trong `.env` của app và `GOOGLE_CLIENT_IDS` của server,
+   rồi khởi động lại cả hai.
+5. `pnpm start`, mở bản dev trên điện thoại, vào Cài đặt → Tài khoản → Đăng nhập bằng Google.
+
+Bản `preview` (APK chạy không cần máy tính) đóng gói trên cloud nên không đọc `.env`. Đặt biến trên EAS trước khi build;
+địa chỉ server phải là `https://`:
+
+```bash
+npx eas-cli@latest env:set --environment preview --visibility plaintext --name EXPO_PUBLIC_API_URL --value https://<server>
+npx eas-cli@latest env:set --environment preview --visibility plaintext --name EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID --value <client-id-web>
+npx eas-cli@latest build --profile preview --platform android
+```
+
+- **Chọn tài khoản xong lại như bấm hủy:** package name hoặc SHA-1 chưa khớp. Android không phân biệt lỗi này với việc
+  người dùng hủy.
+- **Khi phát hành lên Google Play:** Google ký lại app bằng khóa khác. Tạo thêm một OAuth client Android với SHA-1 ở
+  Play Console → App integrity → App signing key certificate, nếu không bản tải từ Play sẽ không đăng nhập được.
+- **Không thêm `react-native-nitro-google-signin` vào `plugins` của `app.json` khi chưa có client id iOS.** Plugin này chỉ
+  dành cho iOS và làm hỏng bước build nếu thiếu `iosUrlScheme`; `npx expo install` có thể tự thêm lại nó.
+- **iOS chưa làm:** cần client id iOS, plugin trên với `iosUrlScheme`, và đăng nhập Apple (App Store yêu cầu khi có Google).
 
 ## Code dùng chung với server
 

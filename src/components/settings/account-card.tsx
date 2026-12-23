@@ -4,12 +4,13 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { useMeQuery } from '@/api/queries';
 import { useSession } from '@/api/session';
+import { isGoogleSignInAvailable } from '@/auth/google';
 import { Button, Card, Field, Hint } from '@/components/ui';
 import { useApp } from '@/data/app-store';
 import { discardRejected } from '@/data/actions';
 import { useTheme } from '@/hooks/use-theme';
 import { confirmAsync } from '@/lib/confirm';
-import { deleteAccount, signInDev, signOut } from '@/sync/account';
+import { deleteAccount, signInDev, signInWithGoogle, signOut } from '@/sync/account';
 import { syncNow, useSyncStatus } from '@/sync/engine';
 
 const PROVIDER: Record<string, string> = { dev: 'Tài khoản dev', apple: 'Apple', google: 'Google', kakao: 'Kakao' };
@@ -39,6 +40,16 @@ function SignedOut() {
     onSuccess: () => toast('Đã đăng nhập và đồng bộ'),
     onError: (err) => toast(errorMessage(err)),
   });
+  const google = useMutation({
+    mutationFn: signInWithGoogle,
+    onSuccess: (signedIn) => {
+      if (signedIn) toast('Đã đăng nhập và đồng bộ');
+      // Sai SHA-1 hay package name thì Android cũng báo như người dùng hủy
+      else if (__DEV__) toast('Đã hủy. Nếu không bấm hủy: kiểm tra SHA-1');
+    },
+    onError: (err) => toast(errorMessage(err)),
+  });
+  const googleAvailable = isGoogleSignInAvailable();
 
   return (
     <Card title="Tài khoản" style={styles.first}>
@@ -46,20 +57,29 @@ function SignedOut() {
         Đăng nhập để sao lưu và dùng trên nhiều máy. Lần đầu đăng nhập, dữ liệu trên máy này được đẩy lên và gộp với dữ
         liệu đã có.
       </Hint>
+      {googleAvailable ? (
+        <Button
+          label="Đăng nhập bằng Google"
+          variant="primary"
+          disabled={login.isPending}
+          busy={google.isPending}
+          onPress={() => google.mutate()}
+        />
+      ) : null}
       {__DEV__ ? (
         <>
           <View style={styles.gap} />
           <Field label="Tên (dev)" value={name} onChangeText={setName} maxLength={60} autoCapitalize="words" />
           <Button
             label="Đăng nhập (bản dev)"
-            variant="primary"
-            disabled={!name.trim()}
+            variant={googleAvailable ? 'secondary' : 'primary'}
+            disabled={!name.trim() || google.isPending}
             busy={login.isPending}
             onPress={() => login.mutate()}
           />
           <Hint>Đăng nhập bằng tên chỉ có ở server dev. Bản phát hành dùng Apple, Google.</Hint>
         </>
-      ) : (
+      ) : googleAvailable ? null : (
         <Hint>Đăng nhập bằng Apple, Google sẽ có ở bản sau.</Hint>
       )}
     </Card>

@@ -1,0 +1,21 @@
+{
+  "cli": {
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "base": {
+      "node": "26.15.1",
+      "pnpm": "12.21.0",
+      "distribution": "internal"
+    },
+    "development": {
+      "extends": "base",
+      "developmentClient": true,
+      "environment": "development"
+    },
+    "preview": {
+      "extends": "base",
+      "environment": "preview"
+    }
+  }
+}
