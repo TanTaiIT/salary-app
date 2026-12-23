@@ -2,6 +2,7 @@
 // (docs/spec.md, "Người dùng chưa đăng nhập"), đăng xuất hay xóa tài khoản không xóa dữ liệu trên máy.
 import { api, authed, unwrap, type Schemas } from '@/api/client';
 import { clearSession, getRefreshToken, setTokens } from '@/api/session';
+import { requestGoogleIdToken } from '@/auth/google';
 import { markAllDirty } from '@/data/actions';
 import { writeSyncMeta } from '@/data/store';
 import { DEFAULT_SYNC_META } from '@/data/types';
@@ -25,6 +26,14 @@ export async function signInDev(name: string): Promise<void> {
 export async function signInWithIdToken(provider: 'apple' | 'google', idToken: string, name?: string): Promise<void> {
   const path = provider === 'apple' ? '/v1/auth/apple' : '/v1/auth/google';
   await afterSignIn(unwrap(await api.POST(path, { body: { idToken, ...(name ? { name } : {}) } })));
+}
+
+/** Đăng nhập bằng Google. Trả false khi người dùng hủy ở hộp chọn tài khoản. */
+export async function signInWithGoogle(): Promise<boolean> {
+  const idToken = await requestGoogleIdToken();
+  if (!idToken) return false;
+  await signInWithIdToken('google', idToken);
+  return true;
 }
 
 export async function signOut(): Promise<void> {
